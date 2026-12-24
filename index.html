@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0B1124">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="icon" type="image/png" href="TemplateData/loading-icon.png">
+  <title>圣诞袜卡铺 · 雪夜拆卡</title>
+  <style>
+    :root {
+      --gold: #ffd166;
+      --cream: #fff4dc;
+      --navy: #0b1124;
+      --red: #e5484d;
+      --muted: #b4c0da;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      background: #040712; overflow: hidden; overscroll-behavior: none;
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+      color: var(--cream); user-select: none; -webkit-user-select: none; touch-action: none;
+      display: flex; align-items: center; justify-content: center;
+    }
+    body::before {
+      content: ""; position: fixed; inset: -40px; z-index: 0;
+      background: url("TemplateData/loading-bg.jpg") center / cover no-repeat;
+      filter: blur(16px) brightness(0.32) saturate(1.15); transform: scale(1.08);
+    }
+    body::after {
+      content: ""; position: fixed; inset: 0; z-index: 1; pointer-events: none;
+      background: radial-gradient(circle at 50% 38%, rgba(58, 82, 150, 0.28), rgba(3, 6, 15, 0.9) 72%);
+    }
+    #device {
+      position: relative; z-index: 2; width: 100vw; height: 100vh; height: 100dvh;
+      background: #070a16; overflow: hidden;
+    }
+    @media (min-width: 700px) and (orientation: landscape) {
+      #device {
+        width: auto; height: min(100vh, 100dvh); aspect-ratio: 9 / 16; max-width: 94vw;
+        border-radius: 26px; border: 2px solid rgba(255, 209, 102, 0.42);
+        box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.65), 0 28px 90px rgba(0, 0, 0, 0.8), 0 0 90px rgba(255, 168, 58, 0.16);
+      }
+    }
+    #tuanjie-container {
+      position: absolute; z-index: 5; background: #070a16; overflow: hidden;
+      top: env(safe-area-inset-top, 0px); bottom: env(safe-area-inset-bottom, 0px);
+      left: env(safe-area-inset-left, 0px); right: env(safe-area-inset-right, 0px);
+    }
+    #tuanjie-canvas { display: block; width: 100%; height: 100%; outline: none; background: #070a16; }
+    #loading-screen {
+      position: absolute; inset: 0; z-index: 20; overflow: hidden;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background:
+        linear-gradient(180deg, rgba(6, 10, 26, 0.26) 0%, rgba(6, 10, 24, 0.6) 46%, rgba(4, 7, 16, 0.94) 100%),
+        url("TemplateData/loading-bg.jpg") center / cover no-repeat;
+      transition: opacity 0.5s ease, visibility 0.5s ease;
+    }
+    #loading-screen.done { opacity: 0; visibility: hidden; pointer-events: none; }
+    .snow-layer { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+    .snow-layer i {
+      position: absolute; top: -12vh; display: block; border-radius: 50%;
+      background: #ffffff; box-shadow: 0 0 6px rgba(255, 255, 255, 0.75);
+      animation: snow-fall linear infinite;
+    }
+    @keyframes snow-fall {
+      0% { transform: translate3d(0, -12vh, 0) rotate(0deg); }
+      100% { transform: translate3d(var(--drift, 20px), 116vh, 0) rotate(360deg); }
+    }
+    .loading-card {
+      position: relative; z-index: 2; width: 100%; max-width: 460px; padding: 0 8%;
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+    }
+    .icon-wrap {
+      width: clamp(112px, 26vh, 174px); height: clamp(112px, 26vh, 174px);
+      border-radius: 28px; border: 3px solid var(--gold); overflow: hidden; background: #0b1124;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.62), 0 0 42px rgba(255, 190, 80, 0.3), inset 0 0 0 2px rgba(255, 255, 255, 0.12);
+      animation: icon-float 3.6s ease-in-out infinite;
+    }
+    .icon-wrap img { width: 100%; height: 100%; display: block; }
+    @keyframes icon-float {
+      0%, 100% { transform: translateY(0) rotate(-1.2deg); }
+      50% { transform: translateY(-9px) rotate(1.2deg); }
+    }
+    .loading-card h1 {
+      margin: clamp(18px, 3.2vh, 30px) 0 8px; line-height: 1.1;
+      font-size: clamp(38px, 6.2vh, 62px); font-weight: 900; letter-spacing: 0.08em;
+      color: var(--cream); text-shadow: 0 3px 0 #3a1222, 0 6px 0 #1b0a1c, 0 14px 26px rgba(0, 0, 0, 0.72);
+    }
+    .loading-card h1 em { font-style: normal; color: var(--gold); }
+    .tagline {
+      margin: 0 0 clamp(20px, 3.4vh, 30px); font-size: clamp(13px, 1.75vh, 17px); font-weight: 600;
+      color: #ffe1a6; letter-spacing: 0.08em; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+    }
+    .bar {
+      width: min(78%, 330px); height: 20px; padding: 3px; background: #091126;
+      border: 2px solid var(--gold); box-shadow: 0 0 0 2px #190c26, 0 7px 18px rgba(0, 0, 0, 0.5);
+      border-radius: 4px;
+    }
+    .bar .fill {
+      height: 100%; width: 0%; border-radius: 2px;
+      background: repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.15) 0 6px, rgba(255, 255, 255, 0) 6px 12px),
+                  linear-gradient(90deg, #ff8e4a, #ffd166 55%, #fff2b5);
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.4), 0 0 12px rgba(255, 209, 102, 0.45);
+      transition: width 0.18s ease;
+    }
+    .meta {
+      width: min(78%, 330px); display: flex; justify-content: space-between; align-items: center;
+      margin-top: 11px; font-size: clamp(12px, 1.55vh, 14px); color: var(--muted); letter-spacing: 0.04em;
+    }
+    .meta #progress-pct { color: var(--gold); font-weight: 900; font-size: 1.1em; }
+    .tips {
+      margin-top: clamp(20px, 3.6vh, 32px); padding: 8px 16px; border-radius: 999px;
+      border: 1px solid rgba(255, 209, 102, 0.28); background: rgba(10, 16, 36, 0.58);
+      color: #d1dcf2; font-size: clamp(11px, 1.5vh, 14px); letter-spacing: 0.06em; white-space: nowrap;
+    }
+    .loading-footer {
+      position: absolute; left: 0; right: 0; bottom: max(18px, env(safe-area-inset-bottom, 0px));
+      z-index: 2; text-align: center; font-size: 12px; letter-spacing: 0.08em; color: rgba(222, 232, 252, 0.62);
+    }
+    #loading-screen.failed .icon-wrap { animation: none; filter: grayscale(0.6); }
+    #loading-screen.failed .bar { border-color: #ff7b7b; }
+    #warning-banner {
+      position: absolute; left: 0; right: 0; top: env(safe-area-inset-top, 0px); z-index: 40;
+      display: flex; flex-direction: column; pointer-events: none;
+    }
+    #warning-banner .msg {
+      padding: 9px 14px; font-size: 13px; line-height: 1.45; font-weight: 600;
+      background: rgba(37, 50, 86, 0.96); color: #fff4dc; border-bottom: 1px solid rgba(255, 209, 102, 0.55);
+    }
+    #warning-banner .msg.error { background: rgba(143, 33, 55, 0.97); pointer-events: auto; }
+  </style>
+</head>
+<body>
+  <div id="device">
+    <div id="tuanjie-container">
+      <canvas id="tuanjie-canvas" width="1080" height="1920" tabindex="-1"></canvas>
+    </div>
+    <div id="warning-banner"></div>
+    <div id="loading-screen">
+      <div class="snow-layer" id="snow-layer" aria-hidden="true"></div>
+      <div class="loading-card">
+        <div class="icon-wrap"><img src="TemplateData/loading-icon.png" alt="圣诞袜卡铺"></div>
+        <h1>圣诞袜<em>卡铺</em></h1>
+        <p class="tagline">雪夜拆卡 · 收集 150 张冬日奇遇</p>
+        <div class="bar"><div class="fill" id="progress-fill"></div></div>
+        <div class="meta"><span id="loading-text">正在点亮圣诞树…</span><span id="progress-pct">0%</span></div>
+        <div class="tips">挂机收苹果 · 圣诞袜开卡 · 雪夜消消乐</div>
+      </div>
+      <div class="loading-footer">建议竖屏游玩 · 首次加载约需数秒</div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+      var container = document.getElementById("tuanjie-container");
+      var canvas = document.getElementById("tuanjie-canvas");
+      var loadingScreen = document.getElementById("loading-screen");
+      var progressFill = document.getElementById("progress-fill");
+      var progressPct = document.getElementById("progress-pct");
+      var loadingText = document.getElementById("loading-text");
+      var warningBanner = document.getElementById("warning-banner");
+      var snowLayer = document.getElementById("snow-layer");
+      var tuanjieInstance = null;
+      var finished = false;
+
+      // Decorative CSS snow on the loading screen.
+      for (var i = 0; i < 26; i++) {
+        var flake = document.createElement("i");
+        var size = 3 + Math.random() * 5;
+        flake.style.left = (Math.random() * 100).toFixed(2) + "%";
+        flake.style.width = size.toFixed(1) + "px";
+        flake.style.height = size.toFixed(1) + "px";
+        flake.style.opacity = (0.28 + Math.random() * 0.55).toFixed(2);
+        flake.style.animationDuration = (8 + Math.random() * 12).toFixed(1) + "s";
+        flake.style.animationDelay = (-Math.random() * 18).toFixed(1) + "s";
+        flake.style.setProperty("--drift", ((Math.random() * 90) - 45).toFixed(0) + "px");
+        snowLayer.appendChild(flake);
+      }
+
+      function unityShowBanner(msg, type) {
+        var el = document.createElement("div");
+        el.className = "msg" + (type === "error" ? " error" : "");
+        el.textContent = String(msg);
+        warningBanner.appendChild(el);
+        if (type !== "error") {
+          setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 6500);
+        }
+      }
+
+      function setProgress(p) {
+        p = Math.max(0, Math.min(1, Number(p) || 0));
+        var pct = Math.round(p * 100);
+        if (progressFill) progressFill.style.width = pct + "%";
+        if (progressPct) progressPct.textContent = pct + "%";
+      }
+
+      function fail(message) {
+        if (finished) return;
+        loadingScreen.classList.add("failed");
+        loadingText.textContent = "加载失败，请刷新页面重试";
+        progressFill.style.background = "#ff7b7b";
+        unityShowBanner(message || "游戏加载失败，请检查网络后刷新页面重试。", "error");
+      }
+
+      // Basic mobile browser guards: no pinch zoom, no context menu, no rubber-band scroll.
+      document.addEventListener("gesturestart", function (e) { e.preventDefault(); }, { passive: false });
+      document.addEventListener("touchmove", function (e) { e.preventDefault(); }, { passive: false });
+      document.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+      document.addEventListener("dblclick", function (e) { e.preventDefault(); }, { passive: false });
+
+      var buildUrl = "Build";
+      var loaderUrl = buildUrl + "/WebGL.loader.js";
+      var config = {
+        dataUrl: buildUrl + "/WebGL.data.txt",
+        frameworkUrl: buildUrl + "/WebGL.framework.js.txt",
+        codeUrl: buildUrl + "/WebGL.wasm.txt",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "SnowNightStudio",
+        productName: "圣诞袜卡铺",
+        productVersion: "1.0.0",
+        showBanner: unityShowBanner
+      };
+      // Cap pixel ratio at 2 for crisp but phone-friendly fill rate.
+      config.devicePixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+      // Keep PlayerPrefs/save files durable across browser restarts on mobile Safari and others.
+      config.autoSyncPersistentDataPath = true;
+
+      loadingText.textContent = "正在点亮圣诞树…";
+      setProgress(0.04);
+
+      var script = document.createElement("script");
+      script.src = loaderUrl;
+      script.async = true;
+      script.onerror = function () { fail("无法加载游戏引擎脚本，请刷新页面重试。"); };
+      script.onload = function () {
+        if (typeof createTuanjieInstance !== "function") {
+          fail("游戏引擎未就绪，请刷新页面重试。");
+          return;
+        }
+        createTuanjieInstance(canvas, config, function (progress) {
+          setProgress(0.06 + progress * 0.92);
+          if (progress > 0.35) loadingText.textContent = "正在布置圣诞袜与卡牌…";
+          if (progress > 0.8) loadingText.textContent = "马上就能拆卡啦…";
+        }).then(function (instance) {
+          tuanjieInstance = instance;
+          finished = true;
+          setProgress(1);
+          loadingText.textContent = "圣诞夜准备就绪！";
+          setTimeout(function () {
+            loadingScreen.classList.add("done");
+            setTimeout(function () {
+              if (loadingScreen && loadingScreen.parentNode) loadingScreen.parentNode.removeChild(loadingScreen);
+            }, 560);
+            try { canvas.focus(); } catch (e) { /* ignore */ }
+          }, 220);
+        }).catch(function (error) {
+          var message = error && error.message ? error.message : String(error);
+          fail("游戏初始化失败：" + message);
+          if (window.console && console.error) console.error(error);
+        });
+      };
+      document.body.appendChild(script);
+
+      window.addEventListener("resize", function () {
+        // Unity's WebGL loader reacts to resize automatically; no manual work is needed here.
+      }, { passive: true });
+    })();
+  </script>
+</body>
+</html>
